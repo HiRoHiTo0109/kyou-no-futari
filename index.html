@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff8f0">
+<title>きょうのふたり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f0,#1d1922);--card:light-dark(#ffffff,#29242f);--ink:light-dark(#3a2e2a,#f3ece6);--sub:light-dark(#8a7a72,#b5a9a2);--line:light-dark(#f0e2d4,#3b3442);--acc:light-dark(#ef5f4f,#ff8576);--good:#ffc94a;--mid:#9fd0ee;--low:#c6b8e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.hide{display:none!important}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:900}
+.date{color:var(--sub);font-size:14px;white-space:nowrap}
+.note{font-size:13px;color:var(--sub);margin:8px 0 0;text-align:center}
+.card{background:var(--card);border-radius:28px;padding:18px 12px 16px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.who{font-weight:700;font-size:15px;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face{width:min(128px,100%);aspect-ratio:1;margin:0 auto;display:block}
+.face.old{opacity:.35;filter:grayscale(.6)}
+.mood{font-weight:700;font-size:17px;margin:8px 0 6px}
+.badge{display:inline-block;font-size:14px;padding:4px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.hint{font-size:13px;color:var(--sub);margin:10px 0 0;line-height:1.5}
+.warn{font-size:13px;margin:8px 0 0;padding:6px 10px;border-radius:12px;background:light-dark(#fde9e6,#43282a);color:light-dark(#b23a2c,#ffb3a8)}
+.go{display:block;width:100%;margin:22px 0 0;padding:16px;border-radius:22px;background:var(--acc);color:#fff;font-size:18px;font-weight:700;box-shadow:0 5px 0 light-dark(#c9473a,#c0584c);min-height:44px}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 light-dark(#c9473a,#c0584c)}
+.sub-btn{display:block;width:100%;margin:12px 0 0;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-size:16px;font-weight:700;min-height:44px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;text-align:left;font-weight:700;font-size:15px;margin:14px 0 6px}
+.week{margin-top:26px;background:var(--card);border-radius:22px;padding:14px 14px 12px}
+.week h2{font-size:15px;margin:0 0 10px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--sub)}
+.days svg{width:100%;max-width:40px;aspect-ratio:1;display:block;margin:0 auto 2px}
+.dot{width:100%;max-width:40px;aspect-ratio:1;margin:0 auto 2px;border-radius:50%;border:2px dashed var(--line)}
+.prog{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.prog i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--acc)}
+.qn{color:var(--sub);font-size:14px;margin:0}
+.qt{font-size:24px;font-weight:700;line-height:1.3;margin:4px 0 20px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--bg);border:2px solid var(--line);font-size:18px;text-align:left;min-height:56px}
+.opt svg{width:36px;height:36px;flex:none}
+.back{margin-top:14px;color:var(--sub);font-size:15px;padding:10px;min-height:44px}
+.big{font-size:26px;font-weight:900;margin:10px 0 4px}
+.msg{margin:0 0 14px;text-wrap:balance}
+.err{color:var(--acc);font-size:14px;margin:8px 0 0}
+.code{font-size:26px;font-weight:900;letter-spacing:.08em;margin:6px 0}
+details{margin-top:18px;background:var(--card);border-radius:22px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>きょうのふたり</h1><span class="date" id="date"></span></header>
+
+<!-- はじめての設定 -->
+<section id="setup" class="hide">
+  <div class="card" style="padding:22px 18px">
+    <p class="big" style="margin-top:0">はじめまして</p>
+    <p class="msg">ふたりで「今日の調子」を見せ合うアプリです。</p>
+    <label for="nameIn">あなたの呼び名</label>
+    <input type="text" id="nameIn" maxlength="20" placeholder="例：ひろひと">
+    <button class="go" id="newPair">新しくペアを作る</button>
+    <label for="codeIn" style="margin-top:22px">相手から合言葉をもらった人</label>
+    <input type="text" id="codeIn" maxlength="20" placeholder="例：AB3CD-EF4GH" autocapitalize="characters">
+    <button class="sub-btn" id="joinPair">合言葉で参加する</button>
+    <p class="err" id="setupErr"></p>
+  </div>
+</section>
+
+<!-- ホーム -->
+<section id="home" class="hide">
+  <div class="pair">
+    <div class="card" id="meCard"></div>
+    <div class="card" id="youCard"></div>
+  </div>
+  <p class="note" id="syncNote"></p>
+  <button class="go" id="start">きょうのチェックをする（30秒）</button>
+  <div class="week">
+    <h2>わたしの1週間</h2>
+    <div class="days" id="days"></div>
+    <p class="note" style="text-align:left">回答の中身はこのスマホの中だけ。相手に届くのは顔とバッジだけです。</p>
+  </div>
+  <details>
+    <summary>設定・相手を招待</summary>
+    <p class="hint" style="text-align:left">相手にこのリンクを送ると、同じペアに参加できます。</p>
+    <p class="code" id="codeShow"></p>
+    <button class="sub-btn" id="copyLink">招待リンクをコピー</button>
+    <p class="hint" id="copyMsg"></p>
+    <label for="rename">呼び名を変える</label>
+    <input type="text" id="rename" maxlength="20">
+    <button class="sub-btn" id="saveName">呼び名を保存</button>
+  </details>
+</section>
+
+<!-- 質問 -->
+<section id="quiz" class="hide">
+  <div class="card" style="padding:24px 18px 22px">
+    <div class="prog" id="prog"></div>
+    <p class="qn" id="qn"></p>
+    <p class="qt" id="qt"></p>
+    <div class="opts" id="opts"></div>
+    <button class="back" id="back">← もどる</button>
+  </div>
+</section>
+
+<!-- 結果 -->
+<section id="result" class="hide">
+  <div class="card" style="padding:26px 20px 22px">
+    <div id="rFace"></div>
+    <p class="big" id="rMood"></p>
+    <p class="msg" id="rMsg"></p>
+    <span class="badge" id="rTalk"></span>
+    <p class="hint" id="rScore"></p>
+    <p class="err" id="rErr"></p>
+    <button class="go" id="home2">ふたりの画面にもどる</button>
+  </div>
+</section>
+
+<p class="note">体調の目安を共有するためのものです。診断ではありません。不調が続くときは病院へ。</p>
+</div>
+
+<script>
+{
+// ===== ここだけ自分のSupabaseに書き換える =====
+const SUPABASE_URL = "https://ptemqwbfovtxpmsklrco.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pRitsyI6VZoShs9az_TyDQ_vq-j8S4a";
+// ==============================================
+
+const Q=[
+ {t:"昨夜はよく眠れた？",o:["ぐっすり","まあまあ","あまり"]},
+ {t:"今の体の重さは？",o:["軽い","ふつう","だるい・重い"]},
+ {t:"どこか痛いところや不調はある？",o:["ない","少し","ある"]},
+ {t:"ごはんはちゃんと食べられてる？",o:["食べてる","少なめ","食べられてない"]},
+ {t:"気持ちの余裕は？",o:["ある","ふつう","いっぱいいっぱい"]},
+ {t:"今日、人と話したい気分？",o:["話したい","少しなら","そっとしてほしい"]}
+];
+const MOOD={good:"絶好調",mid:"ふつう",low:"しんどい"};
+const MSG={good:"今日は元気な日。いい1日を！",mid:"ふつうの日。いつものペースでいこう。",low:"今日はしんどい日。休むのも大事な仕事です。"};
+const TALK={call:"📞 電話OK",text:"💬 メッセージだけ",quiet:"🌙 そっとして"};
+const TALK_HINT={call:"電話しても大丈夫そう",text:"今日はメッセージくらいがよさそう",quiet:"今日はそっとしておこう"};
+const COL={good:"var(--good)",mid:"var(--mid)",low:"var(--low)"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date());
+const faceOf=s=>s>=9?"good":s>=5?"mid":"low";
+const md=s=>{const p=String(s).split("-");return (+p[1])+"/"+(+p[2])};
+
+// ---- 端末に保存（例え話：自分だけの引き出し）----
+const store={
+  get(k,d){try{const v=localStorage.getItem("kf_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("kf_"+k,JSON.stringify(v))}catch(e){}}
+};
+let cfg=store.get("cfg",null);   // {code, token, name}
+let hist=store.get("hist",{});   // {日付: 点数}
+let me=null, you=null, syncErr="";
+
+// ---- Supabaseの窓口を呼ぶ ----
+async function rpc(fn,args){
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",
+    headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  if(!r.ok){const t=await r.text();throw new Error(t.includes("pair full")?"full":"net")}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+function clean(d){
+  if(!d||typeof d!=="object") return null;
+  return {name:typeof d.name==="string"?d.name.slice(0,20):"",
+    face:["good","mid","low"].includes(d.face)?d.face:null,
+    talk:["call","text","quiet"].includes(d.talk)?d.talk:null,
+    date:/^\d{4}-\d{2}-\d{2}$/.test(d.day)?d.day:null, tired:d.tired===true, isMe:d.is_me===true};
+}
+async function refresh(){
+  if(!cfg) return;
+  try{
+    const rows=(await rpc("futari_get",{p_code:cfg.code,p_token:cfg.token})||[]).map(clean).filter(Boolean);
+    const m=rows.find(r=>r.isMe), y=rows.find(r=>!r.isMe);
+    if(m) me=m; you=y||null; syncErr="";
+  }catch(e){syncErr="通信できませんでした。電波のよい所で開き直してください。"}
+  render();
+}
+async function saveMe(){
+  await rpc("futari_save",{p_code:cfg.code,p_token:cfg.token,p_name:cfg.name,
+    p_face:me&&me.face||null,p_talk:me&&me.talk||null,p_day:me&&me.date||null,p_tired:!!(me&&me.tired)});
+}
+
+// ---- 顔の絵（SVG）----
+function faceSVG(k){
+  if(!k) return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="8 7"/><text x="50" y="62" text-anchor="middle" font-size="34" fill="var(--sub)">?</text></svg>';
+  const eyes=k==="low"?'<path d="M28 44q7 5 14 0M58 44q7 5 14 0" stroke="#3a2e2a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    :k==="good"?'<path d="M28 46q7-9 14 0M58 46q7-9 14 0" stroke="#3a2e2a" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+    :'<circle cx="35" cy="44" r="5" fill="#3a2e2a"/><circle cx="65" cy="44" r="5" fill="#3a2e2a"/>';
+  const mouth=k==="good"?'<path d="M32 62q18 20 36 0" stroke="#3a2e2a" stroke-width="4.5" fill="#fff6" stroke-linecap="round"/>'
+    :k==="mid"?'<path d="M37 66h26" stroke="#3a2e2a" stroke-width="4.5" stroke-linecap="round"/>'
+    :'<path d="M36 72q14-12 28 0" stroke="#3a2e2a" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+  const cheek=k==="good"?'<ellipse cx="24" cy="58" rx="7" ry="4.5" fill="#ff8f7a" opacity=".55"/><ellipse cx="76" cy="58" rx="7" ry="4.5" fill="#ff8f7a" opacity=".55"/>':"";
+  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="53" r="44" fill="#0001"/><circle cx="50" cy="50" r="44" fill="'+COL[k]+'"/><ellipse cx="36" cy="22" rx="14" ry="6" fill="#fff" opacity=".35"/>'+cheek+eyes+mouth+'</svg>';
+}
+
+function cardHTML(st,name,isMe){
+  let h='<p class="who">'+esc(name)+'</p>';
+  if(!st||!st.face||!st.date) return h+'<div class="face">'+faceSVG(null)+'</div><p class="mood">まだ</p><p class="hint">'+(isMe?"下のボタンからチェックしてね":(st?"まだチェックしていません":"招待するとここに出ます"))+'</p>';
+  const fresh=st.date===today();
+  h+='<div class="face'+(fresh?"":" old")+'">'+faceSVG(st.face)+'</div>';
+  if(!fresh) return h+'<p class="mood">今日はまだ</p><p class="hint">前回（'+md(st.date)+'）は「'+MOOD[st.face]+'」</p>';
+  h+='<p class="mood">'+MOOD[st.face]+'</p>';
+  if(st.talk) h+='<span class="badge">'+TALK[st.talk]+'</span>';
+  if(!isMe&&st.talk) h+='<p class="hint">'+TALK_HINT[st.talk]+'</p>';
+  if(st.tired) h+='<p class="warn">'+(isMe?"最近お疲れ気味かも。早めに休もう":"最近お疲れ気味かも")+'</p>';
+  return h;
+}
+
+function render(){
+  const d=new Date();
+  $("#date").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";
+  if(!cfg) return;
+  $("#meCard").innerHTML=cardHTML(me,cfg.name||"わたし",true);
+  $("#youCard").innerHTML=cardHTML(you,you?(you.name||"相手"):"相手",false);
+  $("#syncNote").textContent=syncErr||"相手の様子は開くたび・1分ごとに更新されます。";
+  $("#codeShow").textContent=cfg.code;
+  let h="";
+  for(let i=6;i>=0;i--){
+    const x=new Date();x.setDate(x.getDate()-i);const s=hist[ymd(x)];
+    h+='<div>'+(typeof s==="number"?faceSVG(faceOf(s)):'<div class="dot"></div>')+(i===0?"今日":"日月火水木金土"[x.getDay()])+'</div>';
+  }
+  $("#days").innerHTML=h;
+}
+function show(id){for(const s of ["setup","home","quiz","result"]) $("#"+s).classList.toggle("hide",s!==id);window.scrollTo(0,0)}
+
+// ---- はじめての設定 ----
+const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const rand=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(v=>ABC[v%ABC.length]).join("")};
+const newToken=()=>rand(40);
+const normCode=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^(.{5})(.{5}).*$/,"$1-$2");
+
+async function begin(code){
+  const name=$("#nameIn").value.trim();
+  if(!name){$("#setupErr").textContent="呼び名を入れてください";return}
+  cfg={code,token:newToken(),name};
+  try{await saveMe()}catch(e){cfg=null;$("#setupErr").textContent=e.message==="full"?"このペアはもう2人そろっています":"つながりませんでした。設定（SupabaseのURLとキー）を確認してください";return}
+  store.set("cfg",cfg);history.replaceState(null,"",location.pathname);
+  show("home");refresh();
+}
+$("#newPair").addEventListener("click",()=>begin(rand(5)+"-"+rand(5)));
+$("#joinPair").addEventListener("click",()=>{
+  const c=normCode($("#codeIn").value);
+  if(c.length!==11){$("#setupErr").textContent="合言葉は10文字です（例：AB3CD-EF4GH）";return}
+  begin(c);
+});
+
+// ---- 設定 ----
+$("#copyLink").addEventListener("click",async()=>{
+  const url=location.origin+location.pathname+"?pair="+cfg.code;
+  try{await navigator.clipboard.writeText(url);$("#copyMsg").textContent="コピーしました。LINEなどで送ってください。"}
+  catch(e){$("#copyMsg").textContent=url}
+});
+$("#saveName").addEventListener("click",async()=>{
+  const n=$("#rename").value.trim();if(!n)return;
+  cfg.name=n;store.set("cfg",cfg);
+  try{await saveMe();$("#copyMsg").textContent="呼び名を保存しました"}catch(e){$("#copyMsg").textContent="保存できませんでした"}
+  render();
+});
+
+// ---- 質問 ----
+let qi=0,ans=[];
+function showQ(){
+  $("#prog").innerHTML=Q.map((_,i)=>'<i class="'+(i<=qi?"on":"")+'"></i>').join("");
+  $("#qn").textContent="質問 "+(qi+1)+" / "+Q.length;
+  $("#qt").textContent=Q[qi].t;
+  const ks=["good","mid","low"];
+  $("#opts").innerHTML=Q[qi].o.map((o,i)=>'<button class="opt" data-i="'+i+'">'+faceSVG(ks[i])+'<span>'+esc(o)+'</span></button>').join("");
+}
+$("#start").addEventListener("click",()=>{qi=0;ans=[];showQ();show("quiz")});
+$("#opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b)return;
+  ans[qi]=+b.dataset.i;
+  if(qi<Q.length-1){qi++;showQ()}else finish();
+});
+$("#back").addEventListener("click",()=>{if(qi>0){qi--;showQ()}else show("home")});
+$("#home2").addEventListener("click",()=>{show("home");refresh()});
+
+// 3日続けて下がる or 3日続けて4点以下 →「お疲れ気味」
+function isTired(h){
+  const v=Object.keys(h).sort().slice(-3).map(k=>h[k]);
+  if(v.length<3) return false;
+  return (v[0]>v[1]&&v[1]>v[2])||v.every(x=>x<=4);
+}
+async function finish(){
+  const score=ans.reduce((a,v)=>a+(2-v),0);
+  const face=faceOf(score),talk=["call","text","quiet"][ans[5]],date=today();
+  hist[date]=score;
+  const ks=Object.keys(hist).sort();while(ks.length>30) delete hist[ks.shift()];
+  store.set("hist",hist);
+  const tired=isTired(hist);
+  me={name:cfg.name,face,talk,date,tired,isMe:true};
+  $("#rFace").innerHTML='<div class="face pop" style="width:160px">'+faceSVG(face)+'</div>';
+  $("#rMood").textContent="今日は「"+MOOD[face]+"」";
+  $("#rMsg").textContent=MSG[face]+(tired?" ここ数日お疲れ気味みたい。今日は早めに休もう。":"");
+  $("#rTalk").textContent=TALK[talk];
+  $("#rScore").textContent="12点中 "+score+"点";
+  $("#rErr").textContent="";
+  show("result");
+  try{await saveMe()}catch(e){$("#rErr").textContent="相手への送信に失敗しました。あとでもう一度チェックしてください。"}
+}
+
+// ---- 起動 ----
+const p=new URLSearchParams(location.search).get("pair");
+if(cfg&&cfg.code&&cfg.token){
+  $("#rename").value=cfg.name||"";show("home");render();refresh();
+}else{
+  cfg=null;if(p) $("#codeIn").value=normCode(p);
+  show("setup");render();
+}
+setInterval(()=>{if(document.visibilityState==="visible")refresh()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
+}
+</script>
+</body>
+</html>
