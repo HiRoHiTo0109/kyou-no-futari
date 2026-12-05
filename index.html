@@ -68,7 +68,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
   <div class="card" style="padding:22px 18px">
     <p class="big" style="margin-top:0">はじめまして</p>
     <p class="msg">ふたりで「今日の調子」を見せ合うアプリです。</p>
-    <label for="nameIn">あなたの呼び名</label>
+    <label for="nameIn">自分の名前</label>
     <input type="text" id="nameIn" maxlength="20" placeholder="例：ひろひと">
     <button class="go" id="newPair">新しくペアを作る</button>
     <label for="codeIn" style="margin-top:22px">相手から合言葉をもらった人</label>
@@ -97,9 +97,9 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
     <p class="code" id="codeShow"></p>
     <button class="sub-btn" id="copyLink">招待リンクをコピー</button>
     <p class="hint" id="copyMsg"></p>
-    <label for="rename">呼び名を変える</label>
+    <label for="rename">自分の名前を変える</label>
     <input type="text" id="rename" maxlength="20">
-    <button class="sub-btn" id="saveName">呼び名を保存</button>
+    <button class="sub-btn" id="saveName">名前を保存</button>
   </details>
 </section>
 
@@ -133,8 +133,8 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 <script>
 {
 // ===== ここだけ自分のSupabaseに書き換える =====
-const SUPABASE_URL = "https://ptemqwbfovtxpmsklrco.supabase.co";
-const SUPABASE_KEY = "sb_publishable_pRitsyI6VZoShs9az_TyDQ_vq-j8S4a";
+const SUPABASE_URL = "https://xxxxxxxx.supabase.co";
+const SUPABASE_KEY = "ここにanon key（またはpublishable key）";
 // ==============================================
 
 const Q=[
@@ -245,7 +245,7 @@ const normCode=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^(.{
 
 async function begin(code){
   const name=$("#nameIn").value.trim();
-  if(!name){$("#setupErr").textContent="呼び名を入れてください";return}
+  if(!name){$("#setupErr").textContent="自分の名前を入れてください";return}
   cfg={code,token:newToken(),name};
   try{await saveMe()}catch(e){cfg=null;$("#setupErr").textContent=e.message==="full"?"このペアはもう2人そろっています":"つながりませんでした。設定（SupabaseのURLとキー）を確認してください";return}
   store.set("cfg",cfg);history.replaceState(null,"",location.pathname);
@@ -267,7 +267,7 @@ $("#copyLink").addEventListener("click",async()=>{
 $("#saveName").addEventListener("click",async()=>{
   const n=$("#rename").value.trim();if(!n)return;
   cfg.name=n;store.set("cfg",cfg);
-  try{await saveMe();$("#copyMsg").textContent="呼び名を保存しました"}catch(e){$("#copyMsg").textContent="保存できませんでした"}
+  try{await saveMe();$("#copyMsg").textContent="名前を保存しました"}catch(e){$("#copyMsg").textContent="保存できませんでした"}
   render();
 });
 
