@@ -65,7 +65,12 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 
 <!-- はじめての設定 -->
 <section id="setup" class="hide">
-  <div class="card" style="padding:22px 18px">
+  <div class="card hide" id="iosTip" style="padding:22px 18px;margin-bottom:14px">
+    <p class="big" style="margin-top:0">まずホーム画面に追加</p>
+    <p class="msg">iPhoneは、Safariとホーム画面のアプリで記録が別々になります。<br>先にホーム画面に追加して、<b>ホームのアイコンから開いて</b>参加してください。</p>
+    <p class="hint">下の共有ボタン（□↑）→「ホーム画面に追加」</p>
+  </div>
+  <div class="card" id="setupForm" style="padding:22px 18px">
     <p class="big" style="margin-top:0">はじめまして</p>
     <p class="msg">ふたりで「今日の調子」を見せ合うアプリです。</p>
     <label for="nameIn">自分の名前</label>
@@ -170,7 +175,7 @@ let me=null, you=null, syncErr="";
 async function rpc(fn,args){
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",
     headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
-  if(!r.ok){const t=await r.text();throw new Error(t.includes("pair full")?"full":"net")}
+  if(!r.ok){const t=await r.text();const e=new Error(t.includes("pair full")?"full":"net");e.detail=r.status+" "+t.slice(0,80);throw e}
   const t=await r.text();return t?JSON.parse(t):null;
 }
 function clean(d){
@@ -247,7 +252,7 @@ async function begin(code){
   const name=$("#nameIn").value.trim();
   if(!name){$("#setupErr").textContent="自分の名前を入れてください";return}
   cfg={code,token:newToken(),name};
-  try{await saveMe()}catch(e){cfg=null;$("#setupErr").textContent=e.message==="full"?"このペアはもう2人そろっています":"つながりませんでした。設定（SupabaseのURLとキー）を確認してください";return}
+  try{await saveMe()}catch(e){cfg=null;$("#setupErr").textContent=e.message==="full"?"このペアはもう2人そろっています":"つながりませんでした。設定（SupabaseのURLとキー）を確認してください（"+(e.detail||e.message)+"）";return}
   store.set("cfg",cfg);history.replaceState(null,"",location.pathname);
   show("home");refresh();
 }
@@ -319,6 +324,8 @@ if(cfg&&cfg.code&&cfg.token){
   $("#rename").value=cfg.name||"";show("home");render();refresh();
 }else{
   cfg=null;if(p) $("#codeIn").value=normCode(p);
+  const iOS=/iPhone|iPod/.test(navigator.userAgent);
+  if(iOS&&!navigator.standalone){$("#iosTip").classList.remove("hide");$("#setupForm").classList.add("hide")}
   show("setup");render();
 }
 setInterval(()=>{if(document.visibilityState==="visible")refresh()},60000);
